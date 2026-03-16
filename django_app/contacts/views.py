@@ -18,7 +18,7 @@ def contacts_list(request):
     notes = data.get("notes", "").strip() or None
 
     if not name or not phone:
-        return JsonResponse({"error": "name and phone are required"}, status=400)
+        return JsonResponse({"error": "El nombre y el teléfono son obligatorios"}, status=400)
 
     contact = Contact.objects.create(name=name, phone=phone, notes=notes)
     return JsonResponse(contact.to_dict(), status=201)
@@ -30,7 +30,7 @@ def contact_detail(request, pk):
     try:
         contact = Contact.objects.get(pk=pk)
     except Contact.DoesNotExist:
-        return JsonResponse({"error": "Contact not found"}, status=404)
+        return JsonResponse({"error": "Contacto no encontrado"}, status=404)
 
     if request.method == "GET":
         return JsonResponse(contact.to_dict())

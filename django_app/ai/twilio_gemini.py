@@ -12,7 +12,7 @@ def get_twilio_client():
         account_sid = os.environ.get("TWILIO_ACCOUNT_SID")
         auth_token = os.environ.get("TWILIO_AUTH_TOKEN")
         if not account_sid or not auth_token:
-            raise RuntimeError("TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN are required")
+            raise RuntimeError("Las variables TWILIO_ACCOUNT_SID y TWILIO_AUTH_TOKEN son obligatorias")
         from twilio.rest import Client
         _twilio_client = Client(account_sid, auth_token)
     return _twilio_client
@@ -45,7 +45,7 @@ def _get_gemini_model():
     if _gemini_model is None:
         api_key = os.environ.get("GEMINI_API_KEY")
         if not api_key:
-            raise RuntimeError("GEMINI_API_KEY is required")
+            raise RuntimeError("La variable GEMINI_API_KEY es obligatoria")
         import google.generativeai as genai
         genai.configure(api_key=api_key)
         _gemini_model = genai.GenerativeModel("gemini-1.5-flash")

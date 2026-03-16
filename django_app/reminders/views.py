@@ -23,17 +23,17 @@ def reminders_list(request):
     scheduled_at = data.get("scheduledAt")
 
     if not all([contact_id, title, message, scheduled_at]):
-        return JsonResponse({"error": "contactId, title, message and scheduledAt are required"}, status=400)
+        return JsonResponse({"error": "Los campos contactId, título, mensaje y fecha programada son obligatorios"}, status=400)
 
     try:
         contact = Contact.objects.get(pk=contact_id)
     except Contact.DoesNotExist:
-        return JsonResponse({"error": "Contact not found"}, status=404)
+        return JsonResponse({"error": "Contacto no encontrado"}, status=404)
 
     from django.utils.dateparse import parse_datetime
     scheduled_dt = parse_datetime(scheduled_at)
     if not scheduled_dt:
-        return JsonResponse({"error": "Invalid scheduledAt format"}, status=400)
+        return JsonResponse({"error": "Formato de fecha inválido. Use formato ISO 8601"}, status=400)
 
     reminder = Reminder.objects.create(
         contact=contact,
@@ -51,7 +51,7 @@ def reminder_detail(request, pk):
     try:
         reminder = Reminder.objects.select_related("contact").get(pk=pk)
     except Reminder.DoesNotExist:
-        return JsonResponse({"error": "Reminder not found"}, status=404)
+        return JsonResponse({"error": "Recordatorio no encontrado"}, status=404)
 
     if request.method == "GET":
         return JsonResponse(reminder.to_dict())
@@ -73,7 +73,7 @@ def reminder_detail(request, pk):
             try:
                 reminder.contact = Contact.objects.get(pk=data["contactId"])
             except Contact.DoesNotExist:
-                return JsonResponse({"error": "Contact not found"}, status=404)
+                return JsonResponse({"error": "Contacto no encontrado"}, status=404)
         reminder.save()
         return JsonResponse(reminder.to_dict())
 
@@ -87,10 +87,10 @@ def trigger_call(request, pk):
     try:
         reminder = Reminder.objects.select_related("contact").get(pk=pk)
     except Reminder.DoesNotExist:
-        return JsonResponse({"error": "Reminder not found"}, status=404)
+        return JsonResponse({"error": "Recordatorio no encontrado"}, status=404)
 
     if not reminder.contact or not reminder.contact.phone:
-        return JsonResponse({"error": "Contact has no phone number"}, status=400)
+        return JsonResponse({"error": "El contacto no tiene número de teléfono"}, status=400)
 
     base_url = _get_base_url()
 
@@ -115,7 +115,7 @@ def trigger_call(request, pk):
         )
         Reminder.objects.filter(pk=pk).update(status="called")
 
-        return JsonResponse({"success": True, "callSid": call.sid, "message": "Call initiated successfully"})
+        return JsonResponse({"success": True, "callSid": call.sid, "mensaje": "Llamada iniciada correctamente"})
 
     except Exception as e:
         CallRecord.objects.create(
@@ -125,7 +125,7 @@ def trigger_call(request, pk):
             status="failed",
         )
         Reminder.objects.filter(pk=pk).update(status="failed")
-        return JsonResponse({"success": False, "callSid": None, "message": str(e)}, status=500)
+        return JsonResponse({"success": False, "callSid": None, "mensaje": str(e)}, status=500)
 
 
 def _get_base_url():

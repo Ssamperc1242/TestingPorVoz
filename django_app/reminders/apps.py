@@ -8,13 +8,17 @@ class RemindersConfig(AppConfig):
     name = "reminders"
 
     def ready(self):
-        is_management_cmd = len(sys.argv) > 1 and sys.argv[1] in ("migrate", "makemigrations", "collectstatic", "shell")
-        if is_management_cmd:
+        cmds_sin_scheduler = ("migrate", "makemigrations", "collectstatic", "shell", "check", "dbshell")
+        if len(sys.argv) > 1 and sys.argv[1] in cmds_sin_scheduler:
             return
-        if os.environ.get("RUN_MAIN") == "true" or not os.environ.get("RUN_MAIN"):
-            try:
-                from .scheduler import start_scheduler
-                start_scheduler()
-            except Exception as e:
-                import logging
-                logging.getLogger(__name__).warning(f"Could not start scheduler: {e}")
+
+        es_runserver = len(sys.argv) > 1 and sys.argv[1] == "runserver"
+        if es_runserver:
+            if os.environ.get("RUN_MAIN") != "true":
+                return
+        try:
+            from .scheduler import start_scheduler
+            start_scheduler()
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).warning(f"No se pudo iniciar el programador de tareas: {e}")

@@ -35,7 +35,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "PORT=3000 gunicorn --chdir django_app porvoz.wsgi:application --bind 0.0.0.0:3000 --workers 1 --timeout 120"
+args = "cd django_app && python manage.py runserver 0.0.0.0:3000"
 waitForPort = 3000
 
 [agent]
