@@ -3,8 +3,25 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const accountSid = process.env.TWILIO_ACCOUNT_SID!;
 const authToken = process.env.TWILIO_AUTH_TOKEN!;
-const twilioPhone = process.env.TWILIO_PHONE_NUMBER!;
 const geminiApiKey = process.env.GEMINI_API_KEY!;
+
+function resolvePhone(): string {
+  const candidates = [
+    process.env.TWILIO_PHONE_NUMBER,
+    process.env.TWILIO_FROM_NUMBER,
+  ];
+  for (const candidate of candidates) {
+    if (candidate && /^\+\d{7,15}$/.test(candidate.trim())) {
+      return candidate.trim();
+    }
+  }
+  const raw = process.env.TWILIO_PHONE_NUMBER ?? "";
+  const match = raw.match(/\+\d{7,15}/);
+  if (match) return match[0];
+  throw new Error("No se encontró un número de Twilio válido en las variables de entorno (TWILIO_PHONE_NUMBER o TWILIO_FROM_NUMBER)");
+}
+
+const twilioPhone = resolvePhone();
 
 export const twilioClient = twilio(accountSid, authToken);
 
