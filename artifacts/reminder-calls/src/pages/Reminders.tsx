@@ -24,10 +24,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 const reminderSchema = z.object({
-  contactId: z.coerce.number().min(1, "Contact is required"),
-  title: z.string().min(1, "Title is required"),
-  message: z.string().min(1, "Message is required"),
-  scheduledAt: z.string().min(1, "Date and time is required"),
+  contactId: z.coerce.number({ invalid_type_error: "Selecciona un contacto" }).min(1, "Debes seleccionar un contacto"),
+  title: z.string().min(1, "El título es obligatorio"),
+  message: z.string().min(1, "El mensaje es obligatorio"),
+  scheduledAt: z.string().min(1, "La fecha y hora son obligatorias"),
 });
 
 type ReminderFormData = z.infer<typeof reminderSchema>;
@@ -37,6 +37,13 @@ const statusColors: Record<string, string> = {
   called: "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400",
   failed: "bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-400",
   cancelled: "bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-300",
+};
+
+const statusLabels: Record<string, string> = {
+  pending: "Pendiente",
+  called: "Llamado",
+  failed: "Fallido",
+  cancelled: "Cancelado",
 };
 
 export default function Reminders() {
@@ -50,6 +57,12 @@ export default function Reminders() {
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm<ReminderFormData>({
     resolver: zodResolver(reminderSchema),
+    defaultValues: {
+      contactId: undefined,
+      title: "",
+      message: "",
+      scheduledAt: "",
+    }
   });
 
   const openDialog = (reminder?: any) => {
@@ -67,7 +80,7 @@ export default function Reminders() {
     } else {
       setEditingId(null);
       reset({ 
-        contactId: contacts?.[0]?.id || 0, 
+        contactId: undefined,
         title: "", 
         message: "",
         scheduledAt: new Date(Date.now() + 3600000).toISOString().slice(0, 16)
@@ -80,8 +93,11 @@ export default function Reminders() {
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListRemindersQueryKey() });
-        toast({ title: "Success", description: "Reminder scheduled." });
+        toast({ title: "Recordatorio creado", description: "La llamada ha sido programada correctamente." });
         setIsDialogOpen(false);
+      },
+      onError: (err: any) => {
+        toast({ title: "Error al crear", description: err?.message ?? "No se pudo guardar el recordatorio.", variant: "destructive" });
       }
     }
   });
@@ -90,8 +106,11 @@ export default function Reminders() {
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListRemindersQueryKey() });
-        toast({ title: "Success", description: "Reminder updated." });
+        toast({ title: "Recordatorio actualizado", description: "Los cambios se guardaron correctamente." });
         setIsDialogOpen(false);
+      },
+      onError: (err: any) => {
+        toast({ title: "Error al actualizar", description: err?.message ?? "No se pudo actualizar el recordatorio.", variant: "destructive" });
       }
     }
   });
@@ -100,7 +119,7 @@ export default function Reminders() {
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListRemindersQueryKey() });
-        toast({ title: "Success", description: "Reminder deleted." });
+        toast({ title: "Recordatorio eliminado" });
       }
     }
   });
@@ -110,10 +129,10 @@ export default function Reminders() {
       onSuccess: (res) => {
         queryClient.invalidateQueries({ queryKey: getListRemindersQueryKey() });
         queryClient.invalidateQueries({ queryKey: getListCallsQueryKey() });
-        toast({ title: "Call Initiated", description: res.message });
+        toast({ title: "Llamada iniciada", description: res.message });
       },
-      onError: (err) => {
-        toast({ title: "Call Failed", description: err.message || "Unknown error", variant: "destructive" });
+      onError: (err: any) => {
+        toast({ title: "Error en la llamada", description: err?.message ?? "Error desconocido", variant: "destructive" });
       }
     }
   });
@@ -121,6 +140,7 @@ export default function Reminders() {
   const onSubmit = (data: ReminderFormData) => {
     const payload = {
       ...data,
+      contactId: Number(data.contactId),
       scheduledAt: new Date(data.scheduledAt).toISOString()
     };
 
@@ -137,15 +157,15 @@ export default function Reminders() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground font-display">Reminders</h1>
-          <p className="text-muted-foreground mt-1">Schedule AI-powered voice calls.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground font-display">Recordatorios</h1>
+          <p className="text-muted-foreground mt-1">Programa llamadas automáticas con IA.</p>
         </div>
         <Button 
           onClick={() => openDialog()}
           className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200"
         >
           <Plus className="h-5 w-5 mr-2" />
-          New Reminder
+          Nuevo Recordatorio
         </Button>
       </div>
 
@@ -155,26 +175,26 @@ export default function Reminders() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs uppercase bg-secondary/50 text-muted-foreground font-semibold">
                 <tr>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4">Scheduled For</th>
-                  <th className="px-6 py-4">Contact</th>
-                  <th className="px-6 py-4">Title</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
+                  <th className="px-6 py-4">Estado</th>
+                  <th className="px-6 py-4">Programado Para</th>
+                  <th className="px-6 py-4">Contacto</th>
+                  <th className="px-6 py-4">Título</th>
+                  <th className="px-6 py-4 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
                 {loadingReminders ? (
                   <tr>
                     <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground font-medium">
-                      Loading reminders...
+                      Cargando recordatorios...
                     </td>
                   </tr>
                 ) : reminders?.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-6 py-16 text-center text-muted-foreground">
                       <Clock className="h-12 w-12 mx-auto mb-4 opacity-20" />
-                      <p className="font-medium text-lg">No reminders found</p>
-                      <p className="text-sm mt-1">Schedule your first automated call to get started.</p>
+                      <p className="font-medium text-lg">Sin recordatorios</p>
+                      <p className="text-sm mt-1">Programa tu primera llamada automática para comenzar.</p>
                     </td>
                   </tr>
                 ) : (
@@ -182,17 +202,17 @@ export default function Reminders() {
                     <tr key={reminder.id} className="hover:bg-muted/50 transition-colors group">
                       <td className="px-6 py-4">
                         <span className={`px-2.5 py-1 text-xs font-semibold rounded-full border ${statusColors[reminder.status] || statusColors.pending}`}>
-                          {reminder.status.toUpperCase()}
+                          {statusLabels[reminder.status] ?? reminder.status}
                         </span>
                       </td>
                       <td className="px-6 py-4 font-medium text-foreground whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <CalendarIcon className="h-4 w-4 text-primary/70" />
-                          {format(new Date(reminder.scheduledAt), "MMM d, yyyy h:mm a")}
+                          {format(new Date(reminder.scheduledAt), "dd/MM/yyyy HH:mm")}
                         </div>
                       </td>
                       <td className="px-6 py-4 text-muted-foreground font-medium">
-                        {reminder.contactName || "Unknown"}
+                        {reminder.contactName || "Desconocido"}
                       </td>
                       <td className="px-6 py-4 font-semibold text-foreground max-w-[200px] truncate">
                         {reminder.title}
@@ -208,7 +228,7 @@ export default function Reminders() {
                               className="mr-2 border-primary/20 text-primary hover:bg-primary/10 transition-colors"
                             >
                               <PhoneCall className="h-3.5 w-3.5 mr-1.5" />
-                              Call Now
+                              Llamar Ahora
                             </Button>
                           )}
                           <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center">
@@ -216,7 +236,7 @@ export default function Reminders() {
                               <Edit2 className="h-4 w-4" />
                             </Button>
                             <Button variant="ghost" size="icon" onClick={() => {
-                              if (confirm("Are you sure you want to delete this reminder?")) {
+                              if (confirm("¿Estás seguro de que deseas eliminar este recordatorio?")) {
                                 deleteMutation.mutate({ id: reminder.id });
                               }
                             }} className="hover:bg-destructive/10 hover:text-destructive">
@@ -237,25 +257,30 @@ export default function Reminders() {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-lg border-border/50 shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">{editingId ? "Edit Reminder" : "Schedule Call Reminder"}</DialogTitle>
+            <DialogTitle className="font-display text-xl">
+              {editingId ? "Editar Recordatorio" : "Nuevo Recordatorio de Llamada"}
+            </DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
             
             <div className="space-y-2">
-              <Label htmlFor="contactId">Select Contact</Label>
+              <Label htmlFor="contactId">Contacto</Label>
               <div className="relative">
                 <select 
                   id="contactId"
                   {...register("contactId")}
+                  defaultValue=""
                   className="flex h-10 w-full appearance-none rounded-xl border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <option value="">-- Choose a contact --</option>
+                  <option value="">-- Elige un contacto --</option>
                   {contacts?.map(c => (
                     <option key={c.id} value={c.id}>{c.name} ({c.phone})</option>
                   ))}
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted-foreground">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
                 </div>
               </div>
               {errors.contactId && <p className="text-xs text-destructive font-medium">{errors.contactId.message}</p>}
@@ -263,10 +288,10 @@ export default function Reminders() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="title">Reminder Title</Label>
+                <Label htmlFor="title">Título del Recordatorio</Label>
                 <Input 
                   id="title" 
-                  placeholder="Appointment Reminder" 
+                  placeholder="Recordatorio de medicamento" 
                   {...register("title")} 
                   className="bg-background/50 focus-visible:ring-primary/20 focus-visible:ring-4 rounded-xl"
                 />
@@ -274,7 +299,7 @@ export default function Reminders() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="scheduledAt">Date & Time</Label>
+                <Label htmlFor="scheduledAt">Fecha y Hora</Label>
                 <Input 
                   id="scheduledAt" 
                   type="datetime-local"
@@ -286,24 +311,26 @@ export default function Reminders() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="message">AI Instructions / Script</Label>
+              <Label htmlFor="message">Mensaje / Instrucciones para la IA</Label>
               <Textarea 
                 id="message" 
-                placeholder="Hi [Name], this is a reminder for your appointment tomorrow at 10 AM. Please confirm if you can make it..." 
+                placeholder="Ej: Recordarle que tome su medicamento de tensión. Si pregunta cuál, es el Enalapril de 10mg." 
                 {...register("message")}
                 className="bg-background/50 focus-visible:ring-primary/20 focus-visible:ring-4 resize-none h-32 rounded-xl"
               />
               <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
                 <AlertCircle className="h-3 w-3" />
-                The Gemini AI will use this message as context to speak with the patient.
+                La IA de Gemini usará este mensaje como contexto para hablar con el usuario.
               </p>
               {errors.message && <p className="text-xs text-destructive font-medium">{errors.message.message}</p>}
             </div>
 
             <DialogFooter className="pt-4">
-              <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="rounded-xl">Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} className="rounded-xl">
+                Cancelar
+              </Button>
               <Button type="submit" disabled={isPending} className="bg-primary hover:bg-primary/90 text-white shadow-md rounded-xl">
-                {isPending ? "Saving..." : "Schedule Call"}
+                {isPending ? "Guardando..." : "Programar Llamada"}
               </Button>
             </DialogFooter>
           </form>

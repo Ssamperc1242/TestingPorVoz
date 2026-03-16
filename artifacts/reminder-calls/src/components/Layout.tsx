@@ -16,10 +16,10 @@ interface LayoutProps {
 }
 
 const navigation = [
-  { name: "Dashboard", href: "/", icon: LayoutDashboard },
-  { name: "Contacts", href: "/contacts", icon: Users },
-  { name: "Reminders", href: "/reminders", icon: Clock },
-  { name: "Call History", href: "/calls", icon: PhoneCall },
+  { name: "Inicio", href: "/", icon: LayoutDashboard },
+  { name: "Contactos", href: "/contacts", icon: Users },
+  { name: "Recordatorios", href: "/reminders", icon: Clock },
+  { name: "Historial de Llamadas", href: "/calls", icon: PhoneCall },
 ];
 
 function NavLinks({ isMobile = false }: { isMobile?: boolean }) {
@@ -74,8 +74,8 @@ export default function Layout({ children }: LayoutProps) {
               className="h-10 w-10 rounded-full border border-primary/20 object-cover"
             />
             <div>
-              <p className="text-sm font-semibold text-foreground">Clinic Admin</p>
-              <p className="text-xs text-muted-foreground">Admin Portal</p>
+              <p className="text-sm font-semibold text-foreground">Administrador</p>
+              <p className="text-xs text-muted-foreground">Panel de Control</p>
             </div>
           </div>
         </div>

@@ -19,15 +19,15 @@ export default function Calls() {
   const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
 
   const openTranscript = (transcript: string | null) => {
-    setSelectedTranscript(transcript || "No transcript recorded for this call.");
+    setSelectedTranscript(transcript || "No se grabó transcripción para esta llamada.");
     setIsTranscriptOpen(true);
   };
 
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground font-display">Call History</h1>
-        <p className="text-muted-foreground">View detailed logs of all AI phone calls.</p>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground font-display">Historial de Llamadas</h1>
+        <p className="text-muted-foreground">Registros detallados de todas las llamadas con IA.</p>
       </div>
 
       <Card className="border-border/50 shadow-lg shadow-black/5 bg-card/60 backdrop-blur-xl overflow-hidden">
@@ -36,26 +36,26 @@ export default function Calls() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs uppercase bg-secondary/50 text-muted-foreground font-semibold">
                 <tr>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4">Contact</th>
-                  <th className="px-6 py-4">Date & Time</th>
-                  <th className="px-6 py-4">Duration</th>
-                  <th className="px-6 py-4 text-right">Details</th>
+                  <th className="px-6 py-4">Estado</th>
+                  <th className="px-6 py-4">Contacto</th>
+                  <th className="px-6 py-4">Fecha y Hora</th>
+                  <th className="px-6 py-4">Duración</th>
+                  <th className="px-6 py-4 text-right">Detalles</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
                 {isLoading ? (
                   <tr>
                     <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground font-medium">
-                      Loading call history...
+                      Cargando historial...
                     </td>
                   </tr>
                 ) : calls?.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-6 py-16 text-center text-muted-foreground">
                       <PhoneCall className="h-12 w-12 mx-auto mb-4 opacity-20" />
-                      <p className="font-medium text-lg">No calls yet</p>
-                      <p className="text-sm mt-1">Trigger a reminder to see call logs here.</p>
+                      <p className="font-medium text-lg">Sin llamadas aún</p>
+                      <p className="text-sm mt-1">Activa un recordatorio para ver los registros aquí.</p>
                     </td>
                   </tr>
                 ) : (
@@ -68,10 +68,10 @@ export default function Calls() {
                         </div>
                       </td>
                       <td className="px-6 py-4 font-semibold text-foreground">
-                        {call.contactName || "Unknown"}
+                        {call.contactName || "Desconocido"}
                       </td>
                       <td className="px-6 py-4 text-muted-foreground font-medium whitespace-nowrap">
-                        {format(new Date(call.createdAt), "MMM d, yyyy h:mm a")}
+                        {format(new Date(call.createdAt), "dd/MM/yyyy HH:mm")}
                       </td>
                       <td className="px-6 py-4 text-muted-foreground">
                         {call.duration ? `${call.duration}s` : "-"}
@@ -84,7 +84,7 @@ export default function Calls() {
                           className="bg-background/50 hover:bg-primary hover:text-primary-foreground transition-all duration-300 rounded-lg"
                         >
                           <FileText className="h-3.5 w-3.5 mr-2" />
-                          Transcript
+                          Transcripción
                         </Button>
                       </td>
                     </tr>
@@ -101,7 +101,7 @@ export default function Calls() {
           <DialogHeader>
             <DialogTitle className="font-display text-xl flex items-center gap-2">
               <FileText className="h-5 w-5 text-primary" />
-              Call Transcript
+              Transcripción de Llamada
             </DialogTitle>
           </DialogHeader>
           <div className="mt-4 p-4 rounded-xl bg-secondary/50 border border-border/50 max-h-[60vh] overflow-y-auto">

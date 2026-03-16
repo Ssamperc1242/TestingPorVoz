@@ -19,10 +19,10 @@ export default function Dashboard() {
   const recentCalls = calls?.slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 5) || [];
 
   const callStatusData = [
-    { name: "Initiated", count: calls?.filter(c => c.status === 'initiated').length || 0, color: "#94a3b8" },
-    { name: "In Progress", count: calls?.filter(c => c.status === 'in-progress').length || 0, color: "#38bdf8" },
-    { name: "Completed", count: calls?.filter(c => c.status === 'completed').length || 0, color: "#10b981" },
-    { name: "Failed", count: calls?.filter(c => c.status === 'failed').length || 0, color: "#ef4444" },
+    { name: "Iniciadas", count: calls?.filter(c => c.status === 'initiated').length || 0, color: "#94a3b8" },
+    { name: "En Progreso", count: calls?.filter(c => c.status === 'in-progress').length || 0, color: "#38bdf8" },
+    { name: "Completadas", count: calls?.filter(c => c.status === 'completed').length || 0, color: "#10b981" },
+    { name: "Fallidas", count: calls?.filter(c => c.status === 'failed').length || 0, color: "#ef4444" },
   ];
 
   const isLoading = isLoadingContacts || isLoadingReminders || isLoadingCalls;
@@ -32,7 +32,7 @@ export default function Dashboard() {
       <div className="flex h-[60vh] w-full items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent shadow-lg shadow-primary/20"></div>
-          <p className="text-muted-foreground animate-pulse font-medium">Loading your dashboard...</p>
+          <p className="text-muted-foreground animate-pulse font-medium">Cargando panel...</p>
         </div>
       </div>
     );
@@ -42,49 +42,49 @@ export default function Dashboard() {
     <div className="space-y-8">
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground font-display">
-          Welcome back
+          Bienvenido
         </h1>
-        <p className="text-muted-foreground text-lg">Here's what's happening with your patient reminders today.</p>
+        <p className="text-muted-foreground text-lg">Aquí está el resumen de tus recordatorios de hoy.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
         {/* Stat Cards */}
         <Card className="border-border/50 shadow-lg shadow-black/5 bg-card/60 backdrop-blur-xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Total Contacts</CardTitle>
+            <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Total Contactos</CardTitle>
             <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
               <Users className="h-6 w-6 text-primary" />
             </div>
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-bold font-display">{contacts?.length || 0}</div>
-            <p className="text-xs text-muted-foreground mt-2 font-medium">Registered in system</p>
+            <p className="text-xs text-muted-foreground mt-2 font-medium">Registrados en el sistema</p>
           </CardContent>
         </Card>
 
         <Card className="border-border/50 shadow-lg shadow-black/5 bg-card/60 backdrop-blur-xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Pending Reminders</CardTitle>
+            <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Recordatorios Pendientes</CardTitle>
             <div className="h-12 w-12 rounded-xl bg-amber-500/10 flex items-center justify-center">
               <Clock className="h-6 w-6 text-amber-500" />
             </div>
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-bold font-display text-amber-600">{pendingReminders.length}</div>
-            <p className="text-xs text-muted-foreground mt-2 font-medium">Awaiting scheduled calls</p>
+            <p className="text-xs text-muted-foreground mt-2 font-medium">En espera de llamada</p>
           </CardContent>
         </Card>
 
         <Card className="border-border/50 shadow-lg shadow-black/5 bg-card/60 backdrop-blur-xl">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Successful Calls</CardTitle>
+            <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Llamadas Exitosas</CardTitle>
             <div className="h-12 w-12 rounded-xl bg-green-500/10 flex items-center justify-center">
               <PhoneCall className="h-6 w-6 text-green-500" />
             </div>
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-bold font-display text-green-600">{completedCalls.length}</div>
-            <p className="text-xs text-muted-foreground mt-2 font-medium">Total AI conversations completed</p>
+            <p className="text-xs text-muted-foreground mt-2 font-medium">Conversaciones con IA completadas</p>
           </CardContent>
         </Card>
       </div>
@@ -93,7 +93,7 @@ export default function Dashboard() {
         {/* Chart */}
         <Card className="md:col-span-2 lg:col-span-4 border-border/50 shadow-lg shadow-black/5 bg-card/60 backdrop-blur-xl">
           <CardHeader>
-            <CardTitle className="font-display text-xl">Call Volume & Status</CardTitle>
+            <CardTitle className="font-display text-xl">Volumen y Estado de Llamadas</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px] w-full mt-4">
@@ -119,9 +119,9 @@ export default function Dashboard() {
         {/* Recent Calls */}
         <Card className="md:col-span-1 lg:col-span-3 border-border/50 shadow-lg shadow-black/5 bg-card/60 backdrop-blur-xl">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="font-display text-xl">Recent Calls</CardTitle>
+            <CardTitle className="font-display text-xl">Llamadas Recientes</CardTitle>
             <Link href="/calls" className="text-sm font-medium text-primary hover:underline flex items-center gap-1">
-              View all <ArrowRight className="h-4 w-4" />
+              Ver todas <ArrowRight className="h-4 w-4" />
             </Link>
           </CardHeader>
           <CardContent>
@@ -129,7 +129,7 @@ export default function Dashboard() {
               {recentCalls.length === 0 ? (
                 <div className="text-center py-10 text-muted-foreground">
                   <PhoneCall className="h-10 w-10 mx-auto opacity-20 mb-3" />
-                  <p>No recent calls</p>
+                  <p>Sin llamadas recientes</p>
                 </div>
               ) : (
                 recentCalls.map(call => (
@@ -144,12 +144,12 @@ export default function Dashboard() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-foreground truncate">
-                        {call.contactName || "Unknown Contact"}
+                        {call.contactName || "Contacto desconocido"}
                       </p>
                       <p className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5">
                         <span className="capitalize font-medium">{call.status}</span>
                         <span>•</span>
-                        {format(new Date(call.createdAt), "MMM d, h:mm a")}
+                        {format(new Date(call.createdAt), "dd/MM/yyyy HH:mm")}
                       </p>
                     </div>
                     {call.duration && (

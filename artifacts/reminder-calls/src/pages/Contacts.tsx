@@ -20,8 +20,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 const contactSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  phone: z.string().min(1, "Phone number is required"),
+  name: z.string().min(1, "El nombre es obligatorio"),
+  phone: z.string().min(1, "El teléfono es obligatorio"),
   notes: z.string().optional().nullable(),
 });
 
@@ -55,7 +55,7 @@ export default function Contacts() {
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
-        toast({ title: "Success", description: "Contact created successfully." });
+        toast({ title: "Contacto creado", description: "El contacto se guardó correctamente." });
         setIsDialogOpen(false);
       }
     }
@@ -65,7 +65,7 @@ export default function Contacts() {
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
-        toast({ title: "Success", description: "Contact updated successfully." });
+        toast({ title: "Contacto actualizado", description: "Los cambios se guardaron correctamente." });
         setIsDialogOpen(false);
       }
     }
@@ -75,7 +75,7 @@ export default function Contacts() {
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
-        toast({ title: "Success", description: "Contact deleted." });
+        toast({ title: "Contacto eliminado" });
       }
     }
   });
@@ -94,15 +94,15 @@ export default function Contacts() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground font-display">Contacts</h1>
-          <p className="text-muted-foreground mt-1">Manage patients and recipients.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground font-display">Contactos</h1>
+          <p className="text-muted-foreground mt-1">Gestiona pacientes y destinatarios.</p>
         </div>
         <Button 
           onClick={() => openDialog()}
           className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200"
         >
           <Plus className="h-5 w-5 mr-2" />
-          Add Contact
+          Agregar Contacto
         </Button>
       </div>
 
@@ -112,25 +112,25 @@ export default function Contacts() {
             <table className="w-full text-sm text-left">
               <thead className="text-xs uppercase bg-secondary/50 text-muted-foreground font-semibold">
                 <tr>
-                  <th className="px-6 py-4">Name</th>
-                  <th className="px-6 py-4">Phone</th>
-                  <th className="px-6 py-4 hidden md:table-cell">Notes</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
+                  <th className="px-6 py-4">Nombre</th>
+                  <th className="px-6 py-4">Teléfono</th>
+                  <th className="px-6 py-4 hidden md:table-cell">Notas</th>
+                  <th className="px-6 py-4 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
                 {isLoading ? (
                   <tr>
                     <td colSpan={4} className="px-6 py-12 text-center text-muted-foreground font-medium">
-                      Loading contacts...
+                      Cargando contactos...
                     </td>
                   </tr>
                 ) : contacts?.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="px-6 py-16 text-center text-muted-foreground">
                       <Users className="h-12 w-12 mx-auto mb-4 opacity-20" />
-                      <p className="font-medium text-lg">No contacts found</p>
-                      <p className="text-sm mt-1">Add your first contact to get started.</p>
+                      <p className="font-medium text-lg">Sin contactos</p>
+                      <p className="text-sm mt-1">Agrega tu primer contacto para comenzar.</p>
                     </td>
                   </tr>
                 ) : (
@@ -152,7 +152,7 @@ export default function Contacts() {
                             <Edit2 className="h-4 w-4" />
                           </Button>
                           <Button variant="ghost" size="icon" onClick={() => {
-                            if (confirm("Are you sure you want to delete this contact?")) {
+                            if (confirm("¿Estás seguro de que deseas eliminar este contacto?")) {
                               deleteMutation.mutate({ id: contact.id });
                             }
                           }} className="hover:bg-destructive/10 hover:text-destructive transition-colors">
@@ -172,14 +172,14 @@ export default function Contacts() {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-md border-border/50 shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">{editingId ? "Edit Contact" : "Add New Contact"}</DialogTitle>
+            <DialogTitle className="font-display text-xl">{editingId ? "Editar Contacto" : "Agregar Nuevo Contacto"}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
+              <Label htmlFor="name">Nombre Completo</Label>
               <Input 
                 id="name" 
-                placeholder="Jane Doe" 
+                placeholder="Juan García" 
                 {...register("name")} 
                 className="bg-background/50 focus-visible:ring-primary/20 focus-visible:ring-4"
               />
@@ -187,10 +187,10 @@ export default function Contacts() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">Número de Teléfono</Label>
               <Input 
                 id="phone" 
-                placeholder="+1234567890" 
+                placeholder="+521234567890" 
                 {...register("phone")} 
                 className="bg-background/50 focus-visible:ring-primary/20 focus-visible:ring-4"
               />
@@ -198,19 +198,19 @@ export default function Contacts() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="notes">Notes (Optional)</Label>
+              <Label htmlFor="notes">Notas (Opcional)</Label>
               <Textarea 
                 id="notes" 
-                placeholder="Patient prefers morning calls..." 
+                placeholder="Prefiere llamadas por la mañana..." 
                 {...register("notes")}
                 className="bg-background/50 focus-visible:ring-primary/20 focus-visible:ring-4 resize-none h-24"
               />
             </div>
 
             <DialogFooter className="pt-4">
-              <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Cancelar</Button>
               <Button type="submit" disabled={isPending} className="bg-primary hover:bg-primary/90 text-white shadow-md">
-                {isPending ? "Saving..." : "Save Contact"}
+                {isPending ? "Guardando..." : "Guardar Contacto"}
               </Button>
             </DialogFooter>
           </form>
