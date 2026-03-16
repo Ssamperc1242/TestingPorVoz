@@ -37,7 +37,11 @@ router.get("/reminders", async (_req, res): Promise<void> => {
 });
 
 router.post("/reminders", async (req, res): Promise<void> => {
-  const parsed = CreateReminderBody.safeParse(req.body);
+  const body = { ...req.body };
+  if (body.scheduledAt && typeof body.scheduledAt === "string") {
+    body.scheduledAt = new Date(body.scheduledAt);
+  }
+  const parsed = CreateReminderBody.safeParse(body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
@@ -87,7 +91,11 @@ router.patch("/reminders/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const parsed = UpdateReminderBody.safeParse(req.body);
+  const patchBody = { ...req.body };
+  if (patchBody.scheduledAt && typeof patchBody.scheduledAt === "string") {
+    patchBody.scheduledAt = new Date(patchBody.scheduledAt);
+  }
+  const parsed = UpdateReminderBody.safeParse(patchBody);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
