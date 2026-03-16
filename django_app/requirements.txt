@@ -5,3 +5,4 @@ twilio
 APScheduler>=3.10
 dj-database-url
 gunicorn
+python-dotenv

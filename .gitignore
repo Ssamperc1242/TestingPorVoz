@@ -45,6 +45,7 @@ Thumbs.db
 .github/instructions/nx.instructions.md
 
 # Python
+.env
 __pycache__/
 *.py[cod]
 *.pyo
