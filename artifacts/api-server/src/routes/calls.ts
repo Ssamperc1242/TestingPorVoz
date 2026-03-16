@@ -9,6 +9,8 @@ const router: IRouter = Router();
 const conversationStore = new Map<string, { history: string; message: string }>();
 
 function getBaseUrl(): string {
+  // Para correr localmente: define BASE_URL en tu .env (ej: https://xxxx.ngrok.io)
+  if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, "");
   const domain = process.env.REPLIT_DOMAINS?.split(",")[0];
   return domain ? `https://${domain}` : `http://localhost:${process.env.PORT ?? 8080}`;
 }
