@@ -8,6 +8,11 @@ const router: IRouter = Router();
 
 const conversationStore = new Map<string, { history: string; message: string }>();
 
+function getBaseUrl(): string {
+  const domain = process.env.REPLIT_DOMAINS?.split(",")[0];
+  return domain ? `https://${domain}` : `http://localhost:${process.env.PORT ?? 8080}`;
+}
+
 router.get("/calls", async (_req, res): Promise<void> => {
   const calls = await db
     .select({
@@ -29,25 +34,29 @@ router.get("/calls", async (_req, res): Promise<void> => {
 
 router.post("/calls/webhook/voice", async (req, res): Promise<void> => {
   const callSid = (req.body?.CallSid as string) ?? "";
-  const message = (req.query?.message as string) ?? "Tienes un recordatorio importante.";
-  const reminderId = req.query?.reminderId as string;
+  const rawMessage = (req.query?.message as string) ?? "";
+  const reminderId = (req.query?.reminderId as string) ?? "";
+  const reminderMessage = rawMessage ? decodeURIComponent(rawMessage) : "Tienes un recordatorio importante.";
 
-  conversationStore.set(callSid, { history: "", message: decodeURIComponent(message) });
+  const baseUrl = getBaseUrl();
+  const gatherAction = `${baseUrl}/api/calls/webhook/gather?reminderId=${reminderId}`;
 
-  const gatherAction = `/api/calls/webhook/gather?reminderId=${reminderId ?? ""}`;
+  conversationStore.set(callSid, { history: "", message: reminderMessage });
 
   try {
-    const aiGreeting = await generateAIResponse("", decodeURIComponent(message), "");
+    const aiGreeting = await generateAIResponse("", reminderMessage, "");
     conversationStore.set(callSid, {
       history: `Asistente: ${aiGreeting}`,
-      message: decodeURIComponent(message),
+      message: reminderMessage,
     });
-
     res.set("Content-Type", "text/xml");
     res.send(buildTwiML(aiGreeting, gatherAction));
-  } catch {
+  } catch (err) {
+    console.error("[Voice webhook] Error generando saludo con Gemini:", err);
+    const fallback = "Hola, le llama el agente de Porvoz con un recordatorio importante. ¿Me puede escuchar?";
+    conversationStore.set(callSid, { history: `Asistente: ${fallback}`, message: reminderMessage });
     res.set("Content-Type", "text/xml");
-    res.send(buildTwiML(decodeURIComponent(message), gatherAction));
+    res.send(buildTwiML(fallback, gatherAction));
   }
 });
 
@@ -55,14 +64,16 @@ router.post("/calls/webhook/gather", async (req, res): Promise<void> => {
   const callSid = (req.body?.CallSid as string) ?? "";
   const speechResult = (req.body?.SpeechResult as string) ?? "";
   const confidence = parseFloat((req.body?.Confidence as string) ?? "0");
+  const reminderId = (req.query?.reminderId as string) ?? "";
+
+  const baseUrl = getBaseUrl();
+  const gatherAction = `${baseUrl}/api/calls/webhook/gather?reminderId=${reminderId}`;
 
   const session = conversationStore.get(callSid) ?? { history: "", message: "Tienes un recordatorio." };
-  const reminderId = req.query?.reminderId as string;
-  const gatherAction = `/api/calls/webhook/gather?reminderId=${reminderId ?? ""}`;
 
-  if (!speechResult || confidence < 0.3) {
+  if (!speechResult || confidence < 0.2) {
     res.set("Content-Type", "text/xml");
-    res.send(buildEndTwiML("No pude escucharle correctamente. Gracias por su tiempo. ¡Hasta luego!"));
+    res.send(buildTwiML("Disculpe, no le escuché bien. ¿Puede repetir?", gatherAction));
     return;
   }
 
@@ -70,23 +81,23 @@ router.post("/calls/webhook/gather", async (req, res): Promise<void> => {
     ? `${session.history}\nUsuario: ${speechResult}`
     : `Usuario: ${speechResult}`;
 
-  const endPhrases = ["adiós", "adios", "hasta luego", "gracias", "entendí", "entendi", "ok", "de acuerdo", "listo", "bye"];
-  const isEnding = endPhrases.some((p) => speechResult.toLowerCase().includes(p));
-
   try {
     const aiResponse = await generateAIResponse(speechResult, session.message, session.history);
 
     const newHistory = `${updatedHistory}\nAsistente: ${aiResponse}`;
     conversationStore.set(callSid, { ...session, history: newHistory });
 
-    if (callSid && reminderId) {
+    if (callSid) {
       await db
         .update(callRecordsTable)
         .set({ transcript: newHistory })
         .where(eq(callRecordsTable.callSid, callSid));
     }
 
-    if (isEnding || aiResponse.toLowerCase().includes("hasta luego") || aiResponse.toLowerCase().includes("adiós")) {
+    const farewell = ["hasta luego", "adiós", "adios", "que tenga", "cuídese", "cuidese", "buen día", "buen dia"];
+    const isEnding = farewell.some((p) => aiResponse.toLowerCase().includes(p));
+
+    if (isEnding) {
       conversationStore.delete(callSid);
       res.set("Content-Type", "text/xml");
       res.send(buildEndTwiML(aiResponse));
@@ -95,9 +106,10 @@ router.post("/calls/webhook/gather", async (req, res): Promise<void> => {
 
     res.set("Content-Type", "text/xml");
     res.send(buildTwiML(aiResponse, gatherAction));
-  } catch {
+  } catch (err) {
+    console.error("[Gather webhook] Error generando respuesta con Gemini:", err);
     res.set("Content-Type", "text/xml");
-    res.send(buildEndTwiML("Lo siento, tuve un problema técnico. Gracias por su tiempo. ¡Hasta luego!"));
+    res.send(buildTwiML("Disculpe, tuve un inconveniente. ¿Podría repetir lo que me dijo?", gatherAction));
   }
 });
 
