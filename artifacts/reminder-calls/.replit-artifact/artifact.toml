@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Recordatorios Telefónicos"
+version = "1.0.0"
+id = "artifacts/reminder-calls"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 23279
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/reminder-calls run dev"
+
+[services.env]
+PORT = "23279"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/reminder-calls", "run", "build"]
+publicDir = "artifacts/reminder-calls/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
