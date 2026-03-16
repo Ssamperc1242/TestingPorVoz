@@ -1,4 +1,4 @@
-modules = ["nodejs-24"]
+modules = ["nodejs-24", "python-3.11"]
 
 [[artifacts]]
 id = "artifacts/api-server"
@@ -35,7 +35,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "PORT=3001 pnpm --filter @workspace/api-server run dev & PORT=3000 API_PORT=3001 BASE_PATH=/ pnpm --filter @workspace/reminder-calls run dev"
+args = "PORT=3000 gunicorn --chdir django_app porvoz.wsgi:application --bind 0.0.0.0:3000 --workers 1 --timeout 120"
 waitForPort = 3000
 
 [agent]
@@ -45,3 +45,6 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[nix]
+channel = "stable-25_05"
