@@ -21,18 +21,41 @@ function resolvePhone(): string {
   throw new Error("No se encontró un número de Twilio válido en las variables de entorno (TWILIO_PHONE_NUMBER o TWILIO_FROM_NUMBER)");
 }
 
-const twilioPhone = resolvePhone();
-
-export const twilioClient = twilio(accountSid, authToken);
-
-const genAI = new GoogleGenerativeAI(geminiApiKey);
-
-export function getGeminiModel() {
-  return genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-}
+let _twilioPhone: string | null = null;
 
 export function getTwilioPhone() {
-  return twilioPhone;
+  if (!_twilioPhone) {
+    _twilioPhone = resolvePhone();
+  }
+  return _twilioPhone;
+}
+
+let _twilioClient: ReturnType<typeof twilio> | null = null;
+
+export function getTwilioClient() {
+  if (!_twilioClient) {
+    if (!accountSid || !authToken) {
+      throw new Error("TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN are required");
+    }
+    _twilioClient = twilio(accountSid, authToken);
+  }
+  return _twilioClient;
+}
+
+let _genAI: GoogleGenerativeAI | null = null;
+
+function getGenAI() {
+  if (!_genAI) {
+    if (!geminiApiKey) {
+      throw new Error("GEMINI_API_KEY is required");
+    }
+    _genAI = new GoogleGenerativeAI(geminiApiKey);
+  }
+  return _genAI;
+}
+
+export function getGeminiModel() {
+  return getGenAI().getGenerativeModel({ model: "gemini-1.5-flash" });
 }
 
 export async function generateAIResponse(

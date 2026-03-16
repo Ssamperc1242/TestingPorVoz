@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db, remindersTable, contactsTable, callRecordsTable } from "@workspace/db";
-import { twilioClient, getTwilioPhone } from "./twilio-gemini";
+import { getTwilioClient, getTwilioPhone } from "./twilio-gemini";
 
 async function processPendingReminders() {
   const now = new Date();
@@ -50,7 +50,7 @@ async function processPendingReminders() {
         `[Scheduler] Llamando a ${reminder.contactName} (${reminder.contactPhone}) — "${reminder.title}"`
       );
 
-      const call = await twilioClient.calls.create({
+      const call = await getTwilioClient().calls.create({
         url: `${baseUrl}/api/calls/webhook/voice?reminderId=${reminder.id}&message=${encodeURIComponent(reminder.message ?? "")}`,
         to: reminder.contactPhone,
         from: getTwilioPhone(),

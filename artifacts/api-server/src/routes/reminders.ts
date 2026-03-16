@@ -13,7 +13,7 @@ import {
   ListRemindersResponse,
   TriggerCallResponse,
 } from "@workspace/api-zod";
-import { twilioClient, getTwilioPhone } from "../lib/twilio-gemini";
+import { getTwilioClient, getTwilioPhone } from "../lib/twilio-gemini";
 
 const router: IRouter = Router();
 
@@ -171,7 +171,7 @@ router.post("/reminders/:id/call", async (req, res): Promise<void> => {
       ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}`
       : `http://localhost:${process.env.PORT ?? 8080}`;
 
-    const call = await twilioClient.calls.create({
+    const call = await getTwilioClient().calls.create({
       url: `${baseUrl}/api/calls/webhook/voice?reminderId=${row.id}&message=${encodeURIComponent(row.message)}`,
       to: row.contactPhone,
       from: getTwilioPhone(),
