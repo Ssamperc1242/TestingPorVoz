@@ -48,13 +48,18 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "porvoz.wsgi.application"
 
-DATABASES = {
-    "default": dj_database_url.config(
-        env="DATABASE_URL",
-        default="postgresql://localhost/porvoz",
-        conn_max_age=600,
-    )
-}
+_db_url = os.environ.get("DATABASE_URL")
+if _db_url:
+    DATABASES = {
+        "default": dj_database_url.config(env="DATABASE_URL", conn_max_age=600)
+    }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 LANGUAGE_CODE = "es-es"
 TIME_ZONE = "UTC"

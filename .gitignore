@@ -46,6 +46,7 @@ Thumbs.db
 
 # Python
 .env
+db.sqlite3
 __pycache__/
 *.py[cod]
 *.pyo

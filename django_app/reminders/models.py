@@ -18,7 +18,6 @@ class Reminder(models.Model):
 
     class Meta:
         db_table = "reminders"
-        managed = False
         ordering = ["scheduled_at"]
 
     def to_dict(self):

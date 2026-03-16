@@ -27,7 +27,6 @@ class CallRecord(models.Model):
 
     class Meta:
         db_table = "call_records"
-        managed = False
         ordering = ["-created_at"]
 
     def to_dict(self):

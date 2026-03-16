@@ -9,7 +9,6 @@ class Contact(models.Model):
 
     class Meta:
         db_table = "contacts"
-        managed = False
         ordering = ["created_at"]
 
     def to_dict(self):
